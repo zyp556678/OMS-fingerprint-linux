@@ -3,7 +3,7 @@
 
 Name:           libfprint-2-omsmoc
 Version:        1.94.100
-Release:        5.omsmoc%{?dist}
+Release:        6.omsmoc%{?dist}
 Summary:        libfprint with the OMS match-on-chip fingerprint driver (33a7:2388)
 
 License:        LGPL-2.1-or-later
@@ -133,6 +133,11 @@ if command -v udevadm >/dev/null 2>&1; then
     udevadm trigger --action=change --subsystem-match=usb \
         --attr-match=idVendor=33a7 --attr-match=idProduct=2388 >/dev/null 2>&1 || :
 fi
+if command -v authselect >/dev/null 2>&1; then
+    if ! authselect current 2>/dev/null | grep -q 'with-fingerprint'; then
+        authselect enable-feature with-fingerprint >/dev/null 2>&1 || :
+    fi
+fi
 if command -v systemctl >/dev/null 2>&1; then
     systemctl try-restart fprintd.service >/dev/null 2>&1 || :
 fi
@@ -154,5 +159,8 @@ fi
 %config(noreplace) %{_sysconfdir}/udev/rules.d/60-oms-fingerprint.rules
 
 %changelog
+* Tue Dec 01 2026 zyp556678 <taitanyunluo2@126.com> - 1.94.100-6.omsmoc
+- Automatically enable authselect with-fingerprint feature in %%post if needed
+
 * Tue Dec 01 2026 zyp556678 <taitanyunluo2@126.com> - 1.94.100-5.omsmoc
 - Add Fedora/RPM packaging (shadow install to /usr/local/lib64 + ld.so.conf.d)

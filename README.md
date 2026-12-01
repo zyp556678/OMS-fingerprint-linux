@@ -24,17 +24,21 @@ sudo dpkg -i libfprint-2-omsmoc_1.94.100-1omsmoc4_amd64.deb
 sudo pam-auth-update --enable fprintd     # 启用 PAM 指纹认证（登录/sudo，密码兜底保留）
 ```
 
-### Fedora（rpm）
+### Fedora（一键安装 / rpm）
 
-从 [Releases](../../releases) 或 `dist/` 下载 `libfprint-2-omsmoc-*.x86_64.rpm`，然后：
+一行命令自动下载安装最新 Release RPM 并启用 `authselect` 指纹认证（无需重启）：
 
 ```bash
-sudo dnf install ./libfprint-2-omsmoc-1.94.100-5.omsmoc.fc45.x86_64.rpm
-# 若系统尚未启用指纹认证（Fedora 默认一般已启用，可先用 authselect current 确认）：
-sudo authselect enable-feature with-fingerprint
+curl -fsSL https://raw.githubusercontent.com/zyp556678/OMS-fingerprint-linux/main/install-fedora.sh | bash
 ```
 
-> Fedora 版同样采用**影子安装**：`libfprint-2.so.*` 安装在 `/usr/local/lib64/` 并通过 `/etc/ld.so.conf.d/00-libfprint-2-omsmoc.conf` 优先加载，不与发行版 `libfprint` 冲突；`oms-import` 安装在 `/usr/bin/oms-import`（Fedora 中 `/usr/sbin` 指向 `/usr/bin`）。Fedora 使用 `authselect` 管理 PAM，因此 RPM 不附带 Ubuntu 专属的 `/etc/pam.d/kde*` 覆盖文件。
+或者手动从 [Releases](../../releases) / `dist/` 下载 `libfprint-2-omsmoc-*.x86_64.rpm` 后执行：
+
+```bash
+sudo dnf install ./libfprint-2-omsmoc-1.94.100-6.omsmoc.fc45.x86_64.rpm
+```
+
+> Fedora 版同样采用**影子安装**：`libfprint-2.so.*` 安装在 `/usr/local/lib64/` 并通过 `/etc/ld.so.conf.d/00-libfprint-2-omsmoc.conf` 优先加载，不与发行版 `libfprint` 冲突；RPM 安装脚本会自动检查并开启 `authselect` 的 `with-fingerprint` 特性；`oms-import` 安装在 `/usr/bin/oms-import`（Fedora 中 `/usr/sbin` 指向 `/usr/bin`）。Fedora 使用 `authselect` 管理 PAM，因此 RPM 不附带 Ubuntu 专属的 `/etc/pam.d/kde*` 覆盖文件。
 
 打开 **「OMS 指纹管理器」**（应用菜单搜索"指纹"，或终端运行 `oms-fprint-manager`）：
 
@@ -190,6 +194,7 @@ sudo rm -rf /var/lib/fprint/$USER         # 清理 fprintd 存储记录（可选
 ├── pam/                      # PAM 集成修复（锁屏/登录/重试；含 apply-pam-fixes.sh）
 ├── deb/build-deb.sh          # deb 打包脚本
 ├── rpm/                      # Fedora RPM spec 与容器打包脚本（build-rpm.sh）
+├── install-fedora.sh         # Fedora 一键安装脚本
 ├── dist/                     # 预构建 deb / rpm（Releases 同款）
 └── LICENSE                   # LGPL-2.1
 ```
