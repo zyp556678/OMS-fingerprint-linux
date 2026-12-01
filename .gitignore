@@ -69,3 +69,6 @@ build/
 /deb/pkgroot/
 # helper 编译产物（源码在 helper/oms-import.c，由 deb/build-deb.sh 重建）
 /helper/oms-import
+# RPM 构建的大体积源码包与调试包不入库（Releases 可按需附带）
+/dist/*.src.rpm
+/dist/*-debug*.rpm

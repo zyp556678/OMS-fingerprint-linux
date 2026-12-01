@@ -13,14 +13,28 @@
 
 ---
 
-## 一、安装（推荐：deb）
+## 一、安装（deb / rpm）
+
+### Ubuntu / Debian（deb）
 
 从 [Releases](../../releases) 或 `dist/` 下载 `libfprint-2-omsmoc_*.deb`，然后：
 
 ```bash
-sudo dpkg -i libfprint-2-omsmoc_1.94.100-1omsmoc3_amd64.deb
+sudo dpkg -i libfprint-2-omsmoc_1.94.100-1omsmoc4_amd64.deb
 sudo pam-auth-update --enable fprintd     # 启用 PAM 指纹认证（登录/sudo，密码兜底保留）
 ```
+
+### Fedora（rpm）
+
+从 [Releases](../../releases) 或 `dist/` 下载 `libfprint-2-omsmoc-*.x86_64.rpm`，然后：
+
+```bash
+sudo dnf install ./libfprint-2-omsmoc-1.94.100-5.omsmoc.fc45.x86_64.rpm
+# 若系统尚未启用指纹认证（Fedora 默认一般已启用，可先用 authselect current 确认）：
+sudo authselect enable-feature with-fingerprint
+```
+
+> Fedora 版同样采用**影子安装**：`libfprint-2.so.*` 安装在 `/usr/local/lib64/` 并通过 `/etc/ld.so.conf.d/00-libfprint-2-omsmoc.conf` 优先加载，不与发行版 `libfprint` 冲突；`oms-import` 安装在 `/usr/bin/oms-import`（Fedora 中 `/usr/sbin` 指向 `/usr/bin`）。Fedora 使用 `authselect` 管理 PAM，因此 RPM 不附带 Ubuntu 专属的 `/etc/pam.d/kde*` 覆盖文件。
 
 打开 **「OMS 指纹管理器」**（应用菜单搜索"指纹"，或终端运行 `oms-fprint-manager`）：
 
@@ -104,6 +118,13 @@ deb/build-deb.sh
 # 产物：dist/libfprint-2-omsmoc_<版本>_amd64.deb
 ```
 
+在 Fedora 上打包 RPM（默认通过 rootless `podman` 使用 `fedora:45` 容器编译并运行 `umockdev` 测试，无需在宿主机安装 `-devel` 依赖；若本机已备齐依赖也可加 `--local`）：
+
+```bash
+rpm/build-rpm.sh
+# 产物：dist/libfprint-2-omsmoc-<版本>.x86_64.rpm（及 .src.rpm / debug 包）
+```
+
 > 说明：`deb/build-deb.sh` 编译 `helper/oms-import.c` 需要 `pkg-config` 能找到 `libfprint-2`
 > （即系统已安装本 deb，或安装了 libfprint 开发包）。
 
@@ -168,7 +189,8 @@ sudo rm -rf /var/lib/fprint/$USER         # 清理 fprintd 存储记录（可选
 ├── helper/oms-import.c       # 特权助手源码（芯片模板管理）
 ├── pam/                      # PAM 集成修复（锁屏/登录/重试；含 apply-pam-fixes.sh）
 ├── deb/build-deb.sh          # deb 打包脚本
-├── dist/                     # 预构建 deb（Releases 同款）
+├── rpm/                      # Fedora RPM spec 与容器打包脚本（build-rpm.sh）
+├── dist/                     # 预构建 deb / rpm（Releases 同款）
 └── LICENSE                   # LGPL-2.1
 ```
 
